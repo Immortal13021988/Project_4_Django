@@ -25,6 +25,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "users",
+    "mailingservice",
 ]
 
 MIDDLEWARE = [
@@ -99,5 +100,7 @@ AUTH_USER_MODEL = "users.User"
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
-LOGIN_REDIRECT_URL = "users:base"
-LOGOUT_REDIRECT_URL = "users:base"
+LOGIN_REDIRECT_URL = "users:contacts"
+LOGOUT_REDIRECT_URL = "users/login.html"
+
+LOGIN_URL = "users:login"
