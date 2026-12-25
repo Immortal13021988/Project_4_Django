@@ -1,0 +1,37 @@
+{% extends 'users/base.html' %}
+
+{% block content %}
+<div class="row text-center">
+
+<!--    {% if client.is_published == True or perms.catalog.can_unpublish_product or user == prod.owner %}-->
+    <div class="col-4">
+        <div class="card mb-4 box-shadow">
+            <div class="card-header">
+                <h3 class="my-0 font-weight-normal">{{ object.topic_massage |upper }}</h3>
+                <ul class="list-unstyled mt-3 mb-4 text-start m-3">
+                    <li style="text-align:justify">Текст сообщения:     {{ object.body_massage|truncatechars:100 }}</li>
+
+                </ul>
+                {% if mas.owner %}
+                <h4 class="card-title pricing-card-title">{{ mas.owner }}</h4>
+                {% endif %}
+                {% if user.is_authenticated %}
+                <div class="btn-group" role="group" aria-label="Basic example">
+                    <a class="btn btn-primary" href="{% url 'mailingservice:massage_list'%}" role="button">Вернуться</a>
+                    {% if user == massage.owner %}
+                    <a class="btn btn-warning " href="{% url 'mailingservice:massage_update' object.pk %}"
+                       role="button">Редактировать</a>
+                    {% endif %}
+                    {% if user == massage.owner %}
+                    <a class="btn btn-danger " href="{% url 'mailingservice:massage_delete' object.pk %}"
+                       role="button">Удалить</a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+<!--    {% endif %}-->
+
+</div>
+{% endblock %}

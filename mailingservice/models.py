@@ -26,6 +26,7 @@ class Client(models.Model):
     )
     comment = models.CharField(
         max_length=400,
+        verbose_name="Комментарий",
         blank=True,
         null=True,
     )
@@ -120,7 +121,7 @@ class MailingSettings(models.Model):
     class Meta:
         verbose_name = "Рассылка"
         verbose_name_plural = "Рассылки"
-        # permissions = [("can_deactivate_mailing", "Может отключить рассылку")]
+        permissions = [("can_disable_mailing", "Может отключить рассылку")]
 
 
 class MailingReport(models.Model):

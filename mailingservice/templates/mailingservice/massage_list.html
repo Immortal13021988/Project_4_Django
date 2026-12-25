@@ -1,0 +1,32 @@
+{% extends 'users/base.html' %}
+
+{% block content %}
+<div class="row text-center">
+    {% for mas in object_list %}
+    <!--    {% if client.is_published == True or perms.catalog.can_unpublish_product or user == prod.owner %}-->
+    <div class="col-3">
+        <div class="card mb-4 box-shadow">
+            <div class="card-header">
+                <h3 class="my-0 font-weight-normal">{{ mas.topic_massage|upper }}</h3>
+
+
+                <ul class="list-unstyled mt-3 mb-4 text-start m-3">
+                    <li style="text-align:justify">{{ masl.body_massage|truncatechars:100 }}</li>
+                </ul>
+                {% if mas.owner %}
+                <h4 class="card-title pricing-card-title">{{ mas.owner }}</h4>
+                {% endif %}
+                {% if user.is_authenticated %}
+                <div class="btn-group" role="group" aria-label="Basic example">
+                    <a class="btn btn-primary btn-sm" href="{% url 'mailingservice:massage_detail' mas.pk %}"
+                       role="button">Посмотреть</a>
+
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <!--    {% endif %}-->
+    {% endfor %}
+</div>
+{% endblock %}

@@ -53,3 +53,4 @@ class User(AbstractUser):
     class Meta:
         verbose_name = "User"
         verbose_name_plural = "Users"
+        permissions = [("can_block_user", "Может блокировать пользователей")]

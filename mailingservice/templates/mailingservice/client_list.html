@@ -3,35 +3,31 @@
 {% block content %}
 <div class="row text-center">
     {% for cl in object_list %}
-<!--    {% if client.is_published == True or perms.catalog.can_unpublish_product or user == prod.owner %}-->
+    <!--    {% if client.is_published == True or perms.catalog.can_unpublish_product or user == prod.owner %}-->
     <div class="col-3">
         <div class="card mb-4 box-shadow">
             <div class="card-header">
-                <h3 class="my-0 font-weight-normal">{{ cl.first_name|upper }}</h3>
+                <h3 class="my-0 font-weight-normal">{{ cl.email|upper }}</h3>
 
 
                 <ul class="list-unstyled mt-3 mb-4 text-start m-3">
-                    <li style="text-align:justify">{{ cl.last_name|truncatechars:100 }}</li>
+                    <li style="text-align:justify">{{ cl.first_name|truncatechars:100 }}
+                        {{ cl.last_name|truncatechars:100 }} </li>
                 </ul>
-                <h4 class="card-title pricing-card-title">{{ cl.email }} р</h4>
+                {% if cl.comment %}
+                <h4 class="card-title pricing-card-title">{{ cl.comment }}</h4>
+                {% endif %}
                 {% if user.is_authenticated %}
                 <div class="btn-group" role="group" aria-label="Basic example">
-                    <a class="btn btn-primary btn-sm" href="{% url 'mailingservice:client_detail' %}"
+                    <a class="btn btn-primary btn-sm" href="{% url 'mailingservice:client_detail' cl.pk %}"
                        role="button">Посмотреть</a>
-                    {% if user == prod.owner %}
-                    <a class="btn btn-warning btn-sm" href="{% url 'mailingservice:client_update' cl.pk %}"
-                       role="button">Редактировать</a>
-                    {% endif %}
-                    {% if user == prod.owner %}
-                    <a class="btn btn-danger btn-sm" href="{% url 'mailingservice:client_delete' cl.pk %}"
-                       role="button">Удалить</a>
-                    {% endif %}
+
                 </div>
                 {% endif %}
             </div>
         </div>
     </div>
-<!--    {% endif %}-->
+    <!--    {% endif %}-->
     {% endfor %}
 </div>
 {% endblock %}
