@@ -1,0 +1,42 @@
+{% extends 'users/base.html' %}
+
+{% block content %}
+
+<div class="pricing-header px-3 py-3 pb-md-4 mx-auto text-center">
+    <a class="btn btn-primary " href="{% url 'mailingservice:mailingsettings_create' %}" role="button"> Добавить
+        рассылку </a>
+
+</div>
+<div class="row text-center">
+
+
+
+
+    {% for mailset in object_list %}
+
+    <div class="col-3">
+        <div class="card mb-4 box-shadow">
+            <div class="card-header">
+                <h3 class="my-0 font-weight-normal">{{ mailset.message.topic_message|upper }}</h3>
+
+
+                <ul class="list-unstyled mt-3 mb-4 text-start m-3">
+                    <li style="text-align:justify">{{ mailset.clients.email|truncatechars:100 }}</li>
+                </ul>
+                {% if mailset.owner %}
+                <h4 class="card-title pricing-card-title">{{mailset.owner }}</h4>
+                {% endif %}
+                {% if user.is_authenticated %}
+                <div class="btn-group" role="group" aria-label="Basic example">
+                    <a class="btn btn-primary btn-sm" href="{% url 'mailingservice:mailingsettings_detail' mailset.pk %}"
+                       role="button">Посмотреть</a>
+
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% endfor %}
+</div>
+{% endblock %}

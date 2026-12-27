@@ -24,6 +24,8 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "users",
+    "mailingservice",
 ]
 
 MIDDLEWARE = [
@@ -95,3 +97,20 @@ USE_TZ = True
 STATIC_URL = "static/"
 
 AUTH_USER_MODEL = "users.User"
+
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+
+LOGIN_REDIRECT_URL = "mailingservice:home"
+LOGOUT_REDIRECT_URL = "mailingservice:home"
+
+LOGIN_URL = "users:login"
+
+CACHE_ENABLED = os.getenv('CACHE_ENABLED')
+if CACHE_ENABLED:
+    CACHES = {
+        "default": {
+            "BACKEND": os.getenv("BACKEND"),
+            "LOCATION": os.getenv("LOCATION")
+        }
+    }

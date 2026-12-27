@@ -13,6 +13,9 @@ pillow = "^12.1.0"
 psycopg2-binary = "^2.9.11"
 dotenv = "^0.9.9"
 redis = "^7.1.0"
+ipython = "^9.19.1"
+services = "^0.1.1"
+django-redis = "^7.0.0"
 
 
 [tool.poetry.group.lint.dependencies]

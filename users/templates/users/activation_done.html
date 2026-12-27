@@ -1,0 +1,8 @@
+{% extends 'users/base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h3>Регистрация подтверждена</h3>
+    <p>Ваш аккаунт активирован. Теперь можно войти.</p>
+    <a href="{% url 'users:login' %}" class="btn btn-primary">Войти</a>
+</div>
+{% endblock %}

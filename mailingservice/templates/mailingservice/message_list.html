@@ -1,0 +1,36 @@
+{% extends 'users/base.html' %}
+
+{% block content %}
+
+<div class="pricing-header px-3 py-3 pb-md-4 mx-auto text-center">
+    <a class="btn btn-primary" href="{% url 'mailingservice:message_create' %}" role="button"> Добавить сообщение </a>
+</div>
+<div class="row text-center">
+    {% for mes in object_list %}
+
+    <div class="col-3">
+        <div class="card mb-4 box-shadow">
+            <div class="card-header">
+                <h3 class="my-0 font-weight-normal">{{ mes.topic_message|upper }}</h3>
+
+
+                <ul class="list-unstyled mt-3 mb-4 text-start m-3">
+                    <li style="text-align:justify">{{ mes.body_message|truncatechars:100 }}</li>
+                </ul>
+                {% if mes.owner %}
+                <h4 class="card-title pricing-card-title">{{ mes.owner }}</h4>
+                {% endif %}
+                {% if user.is_authenticated %}
+                <div class="btn-group" role="group" aria-label="Basic example">
+                    <a class="btn btn-primary btn-sm" href="{% url 'mailingservice:message_detail' mes.pk %}"
+                       role="button">Посмотреть</a>
+
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% endfor %}
+</div>
+{% endblock %}

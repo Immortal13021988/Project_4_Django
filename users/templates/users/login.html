@@ -1,0 +1,23 @@
+{% extends 'users/base.html' %}
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-4">
+            <h3>Вход на сайт</h3>
+            <div class="card">
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        {{ form.as_p }}
+                        <button type="submit" class="btn btn-primary w-100">Войти</button>
+                    </form>
+                </div>
+                <div class="card-footer text-center">
+                    <a href="{% url 'users:register' %}" class="btn btn-outline-primary btn-sm">Регистрация</a>
+                    <a href="{% url 'users:password_reset' %}" class="btn btn-outline-secondary btn-sm">Забыли пароль?</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
