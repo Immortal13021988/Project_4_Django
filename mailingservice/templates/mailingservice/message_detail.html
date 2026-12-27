@@ -3,7 +3,7 @@
 {% block content %}
 <div class="row text-center">
 
-<!--    {% if client.is_published == True or perms.catalog.can_unpublish_product or user == prod.owner %}-->
+
     <div class="col-4">
         <div class="card mb-4 box-shadow">
             <div class="card-header">
@@ -12,17 +12,17 @@
                     <li style="text-align:justify">Текст сообщения:     {{ object.body_message|truncatechars:100 }}</li>
 
                 </ul>
-                {% if object.owner %}
+                {% if can_edit %}
                 <h4 class="card-title pricing-card-title">Создатель: {{ object.owner }}</h4>
                 {% endif %}
                 {% if user.is_authenticated %}
                 <div class="btn-group" role="group" aria-label="Basic example">
                     <a class="btn btn-primary" href="{% url 'mailingservice:message_list'%}" role="button">Вернуться</a>
-                    {% if user == object.owner %}
+                    {% if can_edit %}
                     <a class="btn btn-warning " href="{% url 'mailingservice:message_update' object.pk %}"
                        role="button">Редактировать</a>
                     {% endif %}
-                    {% if user == object.owner %}
+                    {% if can_edit %}
                     <a class="btn btn-danger " href="{% url 'mailingservice:message_delete' object.pk %}"
                        role="button">Удалить</a>
                     {% endif %}
@@ -31,7 +31,7 @@
             </div>
         </div>
     </div>
-<!--    {% endif %}-->
+
 
 </div>
 {% endblock %}

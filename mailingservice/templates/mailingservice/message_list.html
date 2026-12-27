@@ -7,7 +7,7 @@
 </div>
 <div class="row text-center">
     {% for mes in object_list %}
-    <!--    {% if client.is_published == True or perms.catalog.can_unpublish_product or user == prod.owner %}-->
+
     <div class="col-3">
         <div class="card mb-4 box-shadow">
             <div class="card-header">
@@ -30,7 +30,7 @@
             </div>
         </div>
     </div>
-    <!--    {% endif %}-->
+
     {% endfor %}
 </div>
 {% endblock %}

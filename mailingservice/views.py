@@ -145,11 +145,23 @@ class MailingSettingsCreateView(LoginRequiredMixin, OwnerCreateMixin, CreateView
     form_class = MailingSettingsForm
     success_url = reverse_lazy("mailingservice:mailingsettings_list")
 
+    def get_form_kwargs(self):
+        """Что бы не показывать чужих клиентов и сообщения при создании и редактировании"""
+        kwargs = super().get_form_kwargs()
+        kwargs["user"] = self.request.user
+        return kwargs
+
 
 class MailingSettingsUpdateView(OwnerEditMixin, UpdateView):
     model = MailingSettings
     form_class = MailingSettingsForm
     success_url = reverse_lazy("mailingservice:mailingsettings_list")
+
+    def get_form_kwargs(self):
+        """Что бы не показывать чужих клиентов и сообщения при создании и редактировании"""
+        kwargs = super().get_form_kwargs()
+        kwargs["user"] = self.request.user
+        return kwargs
 
 
 class MailingSettingsDeleteView(OwnerEditMixin, DeleteView):

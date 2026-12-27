@@ -91,10 +91,18 @@ class MailingSettingsForm(StyleFormMixin, forms.ModelForm):
             ),
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, user=None, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["message"].widget.attrs.update({"placeholder": "Выберите сообщение"})
         self.fields["clients"].widget.attrs.update({"placeholder": "Выберите клиента"})
+
+        if user is not None:
+            """Что бы не показывать чужих клиентов и сообщения при создании и редактировании"""
+            is_staff_like = user.is_superuser or user.groups.filter(name="Менеджеры").exists()
+            clients = Client.objects.all() if is_staff_like else Client.objects.filter(owner=user)
+            messages_ = Message.objects.all() if is_staff_like else Message.objects.filter(owner=user)
+            self.fields["clients"].queryset = clients
+            self.fields["message"].queryset = messages_
 
     def clean_start_time(self):
         start_time = self.cleaned_data.get("start_time")
