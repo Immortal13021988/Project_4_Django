@@ -1,10 +1,13 @@
 import smtplib
 
 from django.conf import settings
+from django.core.cache import cache
 from django.core.mail import send_mail
 from django.utils import timezone
 
-from .models import MailingReport, MailingSettings
+from config.settings import CACHE_ENABLED
+from .models import MailingReport, MailingSettings, Client, Message
+from .utils import is_manager
 
 
 def _send_one(client, mailing):
@@ -30,7 +33,7 @@ def send_mailing(mailing):
        иначе выбрасывает ValueError с текстом ошибки.
     2. Берёт всех получателей рассылки.
     3. Для каждого отправляет письмо и создаёт запись попытки
-       со статусом и ответом сервера (пункт 5 ТЗ).
+       со статусом и ответом сервера.
 
     Возвращает количество успешно доставленных писем.
     """
@@ -40,7 +43,7 @@ def send_mailing(mailing):
     if now > mailing.end_time:
         raise ValueError("Отправка запрещена: срок рассылки истёк.")
 
-    # Актуализируем статус перед отправкой (пункт 3 ТЗ)
+    # Актуализируем статус перед отправкой
     mailing.update_status()
 
     sent = 0
@@ -63,3 +66,35 @@ def send_mailing(mailing):
         )
 
     return sent
+
+
+def get_model_list_from_cache(model, user):
+    """Общий список объектов модели из кеша с учётом прав: свои — или все для менеджера.
+    Кэшируются id объектов, возвращается queryset."""
+    if not CACHE_ENABLED:
+        return model.objects.all() if is_manager(user) else model.objects.filter(owner=user)
+
+    if is_manager(user):
+        key = f"{model.__name__.lower()}_list_all"
+        queryset = model.objects.all()
+    else:
+        key = f"{model.__name__.lower()}_list_{user.pk}"
+        queryset = model.objects.filter(owner=user)
+
+    ids = cache.get(key)
+    if ids is None:
+        ids = list(queryset.values_list("pk", flat=True))
+        cache.set(key, ids, 60)
+    return model.objects.filter(pk__in=ids)
+
+
+def get_client_list_from_cache(user):
+    return get_model_list_from_cache(Client, user)
+
+
+def get_message_list_from_cache(user):
+    return get_model_list_from_cache(Message, user)
+
+
+def get_mailingsettings_list_from_cache(user):
+    return get_model_list_from_cache(MailingSettings, user)

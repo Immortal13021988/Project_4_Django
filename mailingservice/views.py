@@ -1,19 +1,18 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse_lazy
 
 from .forms import ClientForm, MessageForm, MailingSettingsForm
 from .models import Client, Message, MailingSettings
-from .services import send_mailing
+from .services import send_mailing, get_mailingsettings_list_from_cache, get_message_list_from_cache, \
+    get_client_list_from_cache
 from django.views.generic import ListView, DetailView, View, TemplateView
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
 
-
-def is_manager(user):
-    """Менеджеры"""
-    return user.groups.filter(name="Менеджеры").exists()
+from .utils import is_manager
 
 
 class OwnerListMixin(LoginRequiredMixin):
@@ -55,12 +54,14 @@ class OwnerCreateMixin:
     """Создание: владелец проставляется до сохранения."""
 
     def form_valid(self, form):
-        form.instance.owner = self.request.user
-        return super().form_valid(form)
+        response = super().form_valid(form)
+        cache.delete(f"client_list_{self.request.user.pk}")
+        return response
 
 
 class CanEditMixin:
     """Флаг can_edit в контекст: показывать ли кнопки в шаблоне."""
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         obj = getattr(self, "object", None)
@@ -73,6 +74,10 @@ class CanEditMixin:
 
 class ClientsListView(OwnerListMixin, ListView):
     model = Client
+
+    def get_queryset(self):
+
+        return get_client_list_from_cache(self.request.user)
 
 
 class ClientsDetailView(OwnerObjectMixin, CanEditMixin, DetailView):
@@ -100,6 +105,10 @@ class ClientsDeleteView(OwnerEditMixin, DeleteView):
 class MessageListView(OwnerListMixin, ListView):
     model = Message
 
+    def get_queryset(self):
+
+        return get_message_list_from_cache(self.request.user)
+
 
 class MessageDetailView(OwnerObjectMixin, CanEditMixin, DetailView):
     model = Message
@@ -125,6 +134,9 @@ class MessageDeleteView(OwnerEditMixin, DeleteView):
 
 class MailingSettingsListView(OwnerListMixin, ListView):
     model = MailingSettings
+
+    def get_queryset(self):
+        return get_mailingsettings_list_from_cache(self.request.user)
 
 
 class MailingSettingsDetailView(OwnerObjectMixin, CanEditMixin, DetailView):
