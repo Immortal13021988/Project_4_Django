@@ -105,3 +105,12 @@ LOGIN_REDIRECT_URL = "mailingservice:home"
 LOGOUT_REDIRECT_URL = "mailingservice:home"
 
 LOGIN_URL = "users:login"
+
+CACHE_ENABLED = os.getenv('CACHE_ENABLED')
+if CACHE_ENABLED:
+    CACHES = {
+        "default": {
+            "BACKEND": os.getenv("BACKEND"),
+            "LOCATION": os.getenv("LOCATION")
+        }
+    }
