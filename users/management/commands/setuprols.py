@@ -29,7 +29,7 @@ PERMISSIONS = {
     "mailingservice": [
         "view_client",
         "view_mailingsettings",
-        "view_massage",
+        "view_message",
         "can_disable_mailing",
     ],
     "users": [

@@ -1,0 +1,55 @@
+{% extends 'users/base.html' %}
+
+{% block content %}
+<div class="row text-center">
+
+    <!--    {% if client.is_published == True or perms.catalog.can_unpublish_product or user == prod.owner %}-->
+    <div class="col-4">
+        <div class="card mb-4 box-shadow">
+            <div class="card-header">
+                <h3 class="my-0 font-weight-normal">Сообщение: {{ object.message.topic_message |upper }}</h3>
+                <ul class="list-unstyled mt-3 mb-4 text-start m-3">
+                    <li style="text-align:justify">Получатели рассылки:</li>
+                    {% for clientemail in object.clients.all %}
+                    <li style="text-align:justify">{{ clientemail.email|truncatechars:100 }}</li>
+                    {% endfor %}
+                    <li style="text-align:justify">Периодичность: {{ object.periodicity|truncatechars:100 }}</li>
+                    <li style="text-align:justify">Статус: {{ object.status|truncatechars:100 }}</li>
+                    <li style="text-align:justify">Дата начало: {{ object.start_time|date:"d.m.Y" }}</li>
+                    <li style="text-align:justify">Дата конец: {{ object.end_time|date:"d.m.Y" }}</li>
+                </ul>
+                {% if object.owner %}
+                <h4 class="card-title pricing-card-title">Создатель: {{ object.owner }}</h4>
+                {% endif %}
+                {% if user.is_authenticated %}
+                <div class="btn-group" role="group" aria-label="Basic example">
+                    <a class="btn btn-primary" href="{% url 'mailingservice:mailingsettings_list'%}" role="button">Вернуться</a>
+                    {% if user == object.owner %}
+                    <a class="btn btn-warning " href="{% url 'mailingservice:mailingsettings_update' object.pk %}"
+                       role="button">Редактировать</a>
+                    {% endif %}
+                    {% if user == object.owner %}
+                    <a class="btn btn-danger " href="{% url 'mailingservice:mailingsettings_delete' object.pk %}"
+                       role="button">Удалить</a>
+                    {% endif %}
+                </div>
+                {% endif %}
+                <form method="post" action="{% url 'mailingservice:mailingsettings_send' object.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary">Запустить рассылку</button>
+                </form>
+                {% if perms.mailingservice.can_disable_mailing and object.status != 'Отключена' %}
+                <form method="post" action="{% url 'mailingservice:mailingsettings_disable' object.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Отключить рассылку</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <!--    {% endif %}-->
+
+</div>
+{% endblock %}
+
+

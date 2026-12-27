@@ -1,5 +1,5 @@
 from django.contrib import admin
-from mailingservice.models import Client, Massage, MailingSettings
+from mailingservice.models import Client, Message, MailingSettings
 
 
 @admin.register(Client)
@@ -9,11 +9,11 @@ class ClientAdmin(admin.ModelAdmin):
     search_fields = ("name",)
 
 
-@admin.register(Massage)
-class MassageAdmin(admin.ModelAdmin):
-    list_display = ("id", "topic_massage",)
-    list_filter = ("topic_massage",)
-    search_fields = ("topic_massage",)
+@admin.register(Message)
+class MessageAdmin(admin.ModelAdmin):
+    list_display = ("id", "topic_message",)
+    list_filter = ("topic_message",)
+    search_fields = ("topic_message",)
 
 
 @admin.register(MailingSettings)

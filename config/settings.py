@@ -100,7 +100,8 @@ AUTH_USER_MODEL = "users.User"
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
-LOGIN_REDIRECT_URL = "users:contacts"
-LOGOUT_REDIRECT_URL = "users/login.html"
+
+LOGIN_REDIRECT_URL = "mailingservice:home"
+LOGOUT_REDIRECT_URL = "mailingservice:home"
 
 LOGIN_URL = "users:login"

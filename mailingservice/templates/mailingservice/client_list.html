@@ -1,6 +1,9 @@
 {% extends 'users/base.html' %}
 
 {% block content %}
+<div class="pricing-header px-3 py-3 pb-md-4 mx-auto text-center">
+    <a class="btn btn-primary" href="{% url 'mailingservice:client_create' %}" role="button"> Добавить клиента </a>
+</div>
 <div class="row text-center">
     {% for cl in object_list %}
     <!--    {% if client.is_published == True or perms.catalog.can_unpublish_product or user == prod.owner %}-->
@@ -12,7 +15,8 @@
 
                 <ul class="list-unstyled mt-3 mb-4 text-start m-3">
                     <li style="text-align:justify">{{ cl.first_name|truncatechars:100 }}
-                        {{ cl.last_name|truncatechars:100 }} </li>
+                        {{ cl.last_name|truncatechars:100 }}
+                    </li>
                 </ul>
                 {% if cl.comment %}
                 <h4 class="card-title pricing-card-title">{{ cl.comment }}</h4>

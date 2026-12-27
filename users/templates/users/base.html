@@ -10,18 +10,23 @@
 </head>
 <body class="d-flex flex-column min-vh-100">
 
-    {% include 'users/includes/inc_menu.html' %}
+{% include 'users/includes/inc_menu.html' %}
 
-    <div class="container flex-fill">
-        {% block content %}
-        {% endblock %}
+<div class="pricing-header px-3 py-3 pb-md-4 mx-auto text-center">
+    <h1 class="display-4">Сервис рассылок</h1>
+
+</div>
+
+<div class="container flex-fill">
+    {% block content %}
+    {% endblock %}
+</div>
+
+<footer class="border-top">
+    <div class="container pt-4 pb-4">
+        {% include 'users/includes/inc_footer.html' %}
     </div>
-
-    <footer class="border-top">
-        <div class="container pt-4 pb-4">
-            {% include 'users/includes/inc_footer.html' %}
-        </div>
-    </footer>
+</footer>
 
 </body>
 </html>

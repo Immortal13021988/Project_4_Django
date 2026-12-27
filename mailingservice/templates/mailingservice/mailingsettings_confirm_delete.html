@@ -8,12 +8,12 @@ e{% extends 'users/base.html' %}
                     <div class="card-body">
                         {% csrf_token %}
                     </div>
-                    <p class="card-text">Вы действительно хотите удалить "{{ object.topic_massage|lower }}" из списка? </p>
+                    <p class="card-text">Вы действительно хотите удалить "{{ object.message|lower }}" из списка? </p>
                     <div class="btn-group" role="group" aria-label="Basic example">
-                        {% if user == massage.owner %}
+                        {% if user == mailingsettings.owner %}
                         <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
                         {% endif %}
-                        <a class="btn btn-primary btn-sm" href="{% url 'mailingservice:massage_detail' object.pk %}" role="button">Отменить</a>
+                        <a class="btn btn-primary btn-sm" href="{% url 'mailingservice:mailingsettings_detail' object.pk %}" role="button">Отменить</a>
                     </div>
                 </div>
             </form>

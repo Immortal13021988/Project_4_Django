@@ -11,7 +11,11 @@
                         {{ form.as_p }}
                     </div>
                     <div class="btn-group" role="group" aria-label="Basic example">
-                        <a class="btn btn-primary" href="{% url 'mailingservice:massage_detail' object.pk %}" role="button">Вернуться</a>
+                        {% if object %}
+                        <a class="btn btn-primary" href="{% url 'mailingservice:message_detail' object.pk %}" role="button">Вернуться</a>
+                        {% else %}
+                        <a class="btn btn-primary" href="{% url 'mailingservice:message_list' %}" role="button">Вернуться</a>
+                        {% endif %}
                         <button type="submit" class="btn btn-warning">
                             {% if object %}
                             Сохранить

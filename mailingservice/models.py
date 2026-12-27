@@ -1,7 +1,7 @@
-from datetime import datetime
-
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils import timezone
 
 
 class Client(models.Model):
@@ -46,13 +46,13 @@ class Client(models.Model):
         verbose_name_plural = "Клиенты"
 
 
-class Massage(models.Model):
+class Message(models.Model):
     """Модель сообщения"""
 
-    topic_massage = models.CharField(verbose_name="Тема", max_length=300)
-    body_massage = models.TextField(verbose_name="Сообщение")
+    topic_message = models.CharField(verbose_name="Тема", max_length=300)
+    body_message = models.TextField(verbose_name="Сообщение")
     created_at = models.DateTimeField(
-        verbose_name="Дата создания", default=datetime.now
+        verbose_name="Дата создания", default=timezone.now
     )
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -63,7 +63,7 @@ class Massage(models.Model):
     )
 
     def __str__(self):
-        return f"{self.topic_massage}"
+        return f"{self.topic_message}"
 
     class Meta:
         verbose_name = "Сообщение"
@@ -72,36 +72,28 @@ class Massage(models.Model):
 
 class MailingSettings(models.Model):
     """Настройки рассылки"""
-    class Periodicity(models.TextChoices):
-        DAY = "Раз в день"
-        WEEK = "Раз в неделю"
-        MONTH = "Раз в месяц"
-        DAY_EXCEPT_WEEKENDS = "По будням"
 
     class Status(models.TextChoices):
-        CREATE = "Рассылка создана"
-        ACTIVE = "Рассылка активна"
-        COMPLETED = "Рассылка завершена"
+        CREATED = "Создана"
+        STARTED = "Запущена"
+        COMPLETED = "Завершена"
+        DISABLED = "Отключена"
 
-    start_time = models.DateField(
-        verbose_name="Дата и время начала отправки",
-    )
-    and_time = models.DateField(
-        verbose_name="Дата и время окончания отправки",
-    )
-    periodicity = models.CharField(
-        choices=Periodicity.choices,
-        max_length=21,
-        verbose_name="Периодичность отправки рассылки",
-    )
     status = models.CharField(
         choices=Status.choices,
-        max_length=20,
+        max_length=10,
+        default=Status.CREATED,
         verbose_name="Статус рассылки",
-        default=Status.CREATE,
+    )
+
+    start_time = models.DateTimeField(
+        verbose_name="Дата и время начала отправки",
+    )
+    end_time = models.DateTimeField(
+        verbose_name="Дата и время окончания отправки",
     )
     message = models.ForeignKey(
-        "Massage", on_delete=models.CASCADE, verbose_name="Сообщение к отправке"
+        "Message", on_delete=models.CASCADE, verbose_name="Сообщение к отправке"
     )
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -115,6 +107,33 @@ class MailingSettings(models.Model):
         verbose_name="Получатели рассылки",
     )
 
+    def update_status(self):
+        """Пересчитывает статус по текущему времени и сохраняет его в базе, добавлен статус 'отключено'
+            т.е. если отключено - то пересчитывать не будет"""
+
+        if self.status == self.Status.DISABLED:
+            return
+
+        now = timezone.now()
+        if now < self.start_time:
+            new_status = self.Status.CREATED
+        elif now > self.end_time:
+            new_status = self.Status.COMPLETED
+        else:
+            new_status = self.Status.STARTED
+
+        if self.status != new_status:
+            self.status = new_status
+            self.save(update_fields=["status"])
+
+    def clean(self):
+        """Валидация начала и конца отправки"""
+        super().clean()
+        if self.start_time and self.end_time and self.start_time >= self.end_time:
+            raise ValidationError(
+                {"end_time": "Дата и время окончания должны быть позже начала."}
+            )
+
     def __str__(self):
         return f"Рассылка {self.message} - {self.status}"
 
@@ -125,13 +144,15 @@ class MailingSettings(models.Model):
 
 
 class MailingReport(models.Model):
-    """Отчет о рассылках"""
+    """Отчет о рассылках (попытки)"""
+
     class Status(models.TextChoices):
         SUCCESS = "Успешно"
         FAIL = "Не успешно"
 
-    last_attempt_time = models.DateTimeField(
-        verbose_name="Дата и время последней попытки"
+    attempt_time = models.DateTimeField(
+        verbose_name="Дата и время последней попытки",
+        auto_now=True
     )
     status = models.CharField(
         choices=Status.choices,
@@ -148,6 +169,7 @@ class MailingReport(models.Model):
     mailing = models.ForeignKey(
         MailingSettings,
         on_delete=models.SET_NULL,
+        related_name="reports",
         verbose_name="Рассылка",
         blank=True,
         null=True,
@@ -161,8 +183,9 @@ class MailingReport(models.Model):
     )
 
     def __str__(self):
-        return f"{self.mailing} - {self.last_attempt_time}"
+        return f"{self.mailing} — {self.status} — {self.attempt_time:%d.%m.%Y %H:%M}"
 
     class Meta:
         verbose_name = "Отчет"
         verbose_name_plural = "Отчеты"
+        ordering = ["-attempt_time"]

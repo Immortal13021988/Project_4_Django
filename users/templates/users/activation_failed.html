@@ -1,0 +1,8 @@
+{% extends 'users/base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h3>Не получилось активировать аккаунт</h3>
+    <p>Ссылка недействительна или устарела. Попробуйте зарегистрироваться заново.</p>
+    <a href="{% url 'users:register' %}" class="btn btn-outline-primary">Регистрация</a>
+</div>
+{% endblock %}
